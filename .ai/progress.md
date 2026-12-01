@@ -31,3 +31,9 @@ App de controle financeiro pessoal (Android, offline-first em SQLite) portado do
 - Backup automático SAF Android: `DestinoSafExpo` (`expo-file-system` `Directory`/`File`), card completo em `BackupScreen` e execução automática ao abrir o app (`executarSeVencido`) em `App.tsx`.
 - Revisão: corrigido efeito de carga em `useLancamentoFormViewModel` (evita recarga ao trocar tipo) e renomeado `vitest.config.mts` (0 warnings).
 - Validado: `npm run typecheck` limpo; `npm test` (14/14 testes em 4 arquivos, incluindo `tests/seguranca.test.ts`). Pendente: teste em aparelho físico Android (biometria, SAF, teclado e build APK).
+
+## 2026-12-01 — Correções pós-revisão Android (Alert > 3 botões, SAF overwrite, AppState)
+- Criado `MenuAcoesModal` (bottom sheet) em `src/ui/componentes.tsx` e aplicado em `ContasScreen`, `CartoesScreen` e `CategoriasScreen` (no Android, `Alert.alert` descarta botões acima de 3).
+- `DestinoSafExpo.gravar`: verifica se já existe arquivo com o mesmo nome na pasta via `dir.list()` e remove antes de recriar, evitando erro ou duplicata `... (1).json` ao rodar backup duas vezes no mesmo dia.
+- `useSeguranca`: opção `observarAppState` ativada apenas em `AppShell` (`App.tsx`), eliminando listener duplicado quando `MaisScreen` está montada.
+- Validado: `npm run typecheck` limpo; `npm test` (14/14 passando). Pendente: validação em aparelho Android.

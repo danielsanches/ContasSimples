@@ -18,6 +18,8 @@ import {
   BotaoSegmentado,
   CabecalhoTela,
   IconeCategoria,
+  MenuAcoesModal,
+  OpcaoMenuAcao,
   SeletorCor,
   SeletorIcone,
 } from './componentes';
@@ -33,6 +35,10 @@ export function CategoriasScreen() {
   const [editando, setEditando] = useState<Categoria | null>(null);
   const [paiAlvo, setPaiAlvo] = useState<Categoria | null>(null);
   const [modalAberto, setModalAberto] = useState(false);
+  const [menuCat, setMenuCat] = useState<{
+    categoria: Categoria;
+    podeSub: boolean;
+  } | null>(null);
   const [nome, setNome] = useState('');
   const [cor, setCor] = useState('#6366f1');
   const [icone, setIcone] = useState('bi-tag');
@@ -72,26 +78,29 @@ export function CategoriasScreen() {
     }
   };
 
-  const acoes = (c: Categoria, podeSub = false) => {
-    const botoes: { text: string; style?: 'cancel' | 'destructive'; onPress?: () => void }[] = [
-      { text: 'Editar', onPress: () => abrirModal({ categoria: c }) },
+  const opcoesMenu = (c: Categoria, podeSub = false): OpcaoMenuAcao[] => {
+    const lista: OpcaoMenuAcao[] = [
+      { rotulo: 'Editar', icone: 'edit', aoTocar: () => abrirModal({ categoria: c }) },
     ];
     if (podeSub) {
-      botoes.push({
-        text: 'Nova subcategoria',
-        onPress: () => abrirModal({ pai: c }),
+      lista.push({
+        rotulo: 'Nova subcategoria',
+        icone: 'subdirectory-arrow-right',
+        aoTocar: () => abrirModal({ pai: c }),
       });
     }
-    botoes.push({
-      text: c.arquivada ? 'Reativar' : 'Arquivar',
-      onPress: () =>
-        void executar(() => (c.arquivada ? vm.reativar(c.id!) : vm.arquivar(c.id!))),
+    lista.push({
+      rotulo: c.arquivada ? 'Reativar' : 'Arquivar',
+      icone: c.arquivada ? 'unarchive' : 'archive',
+      aoTocar: () =>
+        executar(() => (c.arquivada ? vm.reativar(c.id!) : vm.arquivar(c.id!))),
     });
     if (c.id != null && vm.excluiveis.has(c.id)) {
-      botoes.push({
-        text: 'Excluir',
-        style: 'destructive',
-        onPress: async () => {
+      lista.push({
+        rotulo: 'Excluir',
+        icone: 'delete-outline',
+        destrutiva: true,
+        aoTocar: async () => {
           if (!(await confirmarAlerta('Excluir categoria', `Excluir "${c.nome}"?`, 'Excluir'))) {
             return;
           }
@@ -99,8 +108,7 @@ export function CategoriasScreen() {
         },
       });
     }
-    botoes.push({ text: 'Cancelar', style: 'cancel' });
-    Alert.alert(c.nome, 'Escolha uma ação:', botoes);
+    return lista;
   };
 
   return (
@@ -139,7 +147,10 @@ export function CategoriasScreen() {
                 <Text style={[estilos.nome, { color: paleta.texto, flex: 1 }]}>
                   {pai.nome}
                 </Text>
-                <Pressable onPress={() => acoes(pai, true)} hitSlop={8}>
+                <Pressable
+                  onPress={() => setMenuCat({ categoria: pai, podeSub: true })}
+                  hitSlop={8}
+                >
                   <MaterialIcons name="more-vert" size={22} color={paleta.textoSuave} />
                 </Pressable>
               </Pressable>
@@ -161,7 +172,10 @@ export function CategoriasScreen() {
                   <Text style={[estilos.nome, { color: paleta.texto, flex: 1 }]}>
                     {sub.nome}
                   </Text>
-                  <Pressable onPress={() => acoes(sub)} hitSlop={8}>
+                  <Pressable
+                    onPress={() => setMenuCat({ categoria: sub, podeSub: false })}
+                    hitSlop={8}
+                  >
                     <MaterialIcons name="more-vert" size={20} color={paleta.textoSuave} />
                   </Pressable>
                 </Pressable>
@@ -182,7 +196,7 @@ export function CategoriasScreen() {
               {vm.arquivadas.map((c, idx) => (
                 <Pressable
                   key={c.id ?? idx}
-                  onPress={() => acoes(c)}
+                  onPress={() => setMenuCat({ categoria: c, podeSub: false })}
                   style={[
                     estilos.linha,
                     idx > 0 && {
@@ -250,6 +264,13 @@ export function CategoriasScreen() {
           </Pressable>
         </Pressable>
       </Modal>
+
+      <MenuAcoesModal
+        visivel={menuCat != null}
+        titulo={menuCat?.categoria.nome ?? ''}
+        opcoes={menuCat ? opcoesMenu(menuCat.categoria, menuCat.podeSub) : []}
+        aoFechar={() => setMenuCat(null)}
+      />
     </View>
   );
 }

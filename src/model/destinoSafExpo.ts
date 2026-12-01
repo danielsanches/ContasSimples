@@ -21,6 +21,12 @@ export async function escolherPastaSafExpo(): Promise<{
 export class DestinoSafExpo implements DestinoBackup {
   async gravar(pasta: string, nome: string, conteudo: string): Promise<void> {
     const dir = new Directory(pasta);
+    const existente = dir
+      .list()
+      .find((item): item is File => item instanceof File && item.name === nome);
+    if (existente) {
+      existente.delete();
+    }
     const arquivo = dir.createFile(nome, 'application/json');
     arquivo.write(conteudo);
   }

@@ -14,7 +14,13 @@ import {
 import { RegraNegocioError } from '../model/repositorio';
 import { Cartao, cartaoTemFatura } from '../model/types';
 import { useCartoesViewModel } from '../viewmodel/useCartoesViewModel';
-import { CabecalhoTela, IconeCategoria, SeletorCor } from './componentes';
+import {
+  CabecalhoTela,
+  IconeCategoria,
+  MenuAcoesModal,
+  OpcaoMenuAcao,
+  SeletorCor,
+} from './componentes';
 import { useNavegacao } from './navegacao';
 import { useTema } from './tema';
 import { confirmarAlerta } from './util';
@@ -26,6 +32,7 @@ export function CartoesScreen() {
 
   const [editando, setEditando] = useState<Cartao | null>(null);
   const [modalAberto, setModalAberto] = useState(false);
+  const [menuCartao, setMenuCartao] = useState<Cartao | null>(null);
   const [nome, setNome] = useState('');
   const [cor, setCor] = useState('#f97316');
   const [fecha, setFecha] = useState('');
@@ -72,19 +79,21 @@ export function CartoesScreen() {
     setModalAberto(false);
   };
 
-  const acoes = (c: Cartao) => {
-    const botoes: { text: string; style?: 'cancel' | 'destructive'; onPress?: () => void }[] = [
-      { text: 'Editar', onPress: () => abrirModal(c) },
+  const opcoesMenu = (c: Cartao): OpcaoMenuAcao[] => {
+    const lista: OpcaoMenuAcao[] = [
+      { rotulo: 'Editar', icone: 'edit', aoTocar: () => abrirModal(c) },
       {
-        text: c.arquivado ? 'Reativar' : 'Arquivar',
-        onPress: () => void vm.alternarArquivado(c),
+        rotulo: c.arquivado ? 'Reativar' : 'Arquivar',
+        icone: c.arquivado ? 'unarchive' : 'archive',
+        aoTocar: () => vm.alternarArquivado(c),
       },
     ];
     if (c.id != null && vm.excluiveis.has(c.id)) {
-      botoes.push({
-        text: 'Excluir',
-        style: 'destructive',
-        onPress: async () => {
+      lista.push({
+        rotulo: 'Excluir',
+        icone: 'delete-outline',
+        destrutiva: true,
+        aoTocar: async () => {
           if (!(await confirmarAlerta('Excluir cartão', `Excluir "${c.nome}"?`, 'Excluir'))) {
             return;
           }
@@ -96,8 +105,7 @@ export function CartoesScreen() {
         },
       });
     }
-    botoes.push({ text: 'Cancelar', style: 'cancel' });
-    Alert.alert(c.nome, 'Escolha uma ação:', botoes);
+    return lista;
   };
 
   return (
@@ -149,7 +157,7 @@ export function CartoesScreen() {
                       .join(' • ') || 'Sem ciclo de fatura'}
                   </Text>
                 </View>
-                <Pressable onPress={() => acoes(c)} hitSlop={8}>
+                <Pressable onPress={() => setMenuCartao(c)} hitSlop={8}>
                   <MaterialIcons name="more-vert" size={22} color={paleta.textoSuave} />
                 </Pressable>
               </Pressable>
@@ -220,6 +228,13 @@ export function CartoesScreen() {
           </Pressable>
         </Pressable>
       </Modal>
+
+      <MenuAcoesModal
+        visivel={menuCartao != null}
+        titulo={menuCartao?.nome ?? ''}
+        opcoes={menuCartao ? opcoesMenu(menuCartao) : []}
+        aoFechar={() => setMenuCartao(null)}
+      />
     </View>
   );
 }

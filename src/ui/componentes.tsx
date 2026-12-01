@@ -1,6 +1,6 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { nomeMes } from '../model/types';
 import { useTema } from './tema';
@@ -242,6 +242,72 @@ export function SeletorIcone({
   );
 }
 
+export interface OpcaoMenuAcao {
+  rotulo: string;
+  icone: string;
+  destrutiva?: boolean;
+  aoTocar: () => void | Promise<void>;
+}
+
+/**
+ * Bottom sheet de ações — substitui Alert.alert com 4+ botões, que o Android
+ * descarta silenciosamente (limite nativo de 3 botões).
+ */
+export function MenuAcoesModal({
+  visivel,
+  titulo,
+  opcoes,
+  aoFechar,
+}: {
+  visivel: boolean;
+  titulo: string;
+  opcoes: OpcaoMenuAcao[];
+  aoFechar: () => void;
+}) {
+  const { paleta } = useTema();
+  return (
+    <Modal visible={visivel} transparent animationType="slide" onRequestClose={aoFechar}>
+      <Pressable style={estilos.menuFundo} onPress={aoFechar}>
+        <Pressable
+          style={[estilos.menuSheet, { backgroundColor: paleta.superficie }]}
+          onPress={() => {}}
+        >
+          <Text style={[estilos.menuTitulo, { color: paleta.texto }]} numberOfLines={1}>
+            {titulo}
+          </Text>
+          {opcoes.map((op) => {
+            const cor = op.destrutiva ? paleta.corPerigo : paleta.texto;
+            return (
+              <Pressable
+                key={op.rotulo}
+                onPress={() => {
+                  aoFechar();
+                  void op.aoTocar();
+                }}
+                style={estilos.menuItem}
+              >
+                <MaterialIcons name={op.icone as any} size={22} color={cor} />
+                <Text style={[estilos.menuItemTexto, { color: cor }]}>{op.rotulo}</Text>
+              </Pressable>
+            );
+          })}
+          <Pressable
+            onPress={aoFechar}
+            style={[
+              estilos.menuCancelar,
+              { borderTopColor: paleta.borda },
+            ]}
+          >
+            <Text style={[estilos.menuCancelarTexto, { color: paleta.textoSuave }]}>
+              Cancelar
+            </Text>
+          </Pressable>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
 const estilos = StyleSheet.create({
   cabecalho: {
     flexDirection: 'row',
@@ -328,5 +394,44 @@ const estilos = StyleSheet.create({
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  menuFundo: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'flex-end',
+  },
+  menuSheet: {
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 12,
+  },
+  menuTitulo: {
+    fontSize: 16,
+    fontWeight: '700',
+    marginBottom: 8,
+    paddingHorizontal: 6,
+  },
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 13,
+    paddingHorizontal: 6,
+  },
+  menuItemTexto: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  menuCancelar: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    marginTop: 6,
+    paddingVertical: 13,
+    alignItems: 'center',
+  },
+  menuCancelarTexto: {
+    fontSize: 15,
+    fontWeight: '600',
   },
 });

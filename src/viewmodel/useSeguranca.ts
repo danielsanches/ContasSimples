@@ -3,7 +3,11 @@ import { AppState } from 'react-native';
 
 import { EstadoSeguranca, SegurancaServico } from '../model/seguranca';
 
-export function useSeguranca(servico: SegurancaServico | null) {
+export function useSeguranca(
+  servico: SegurancaServico | null,
+  opcoes: { observarAppState?: boolean } = {},
+) {
+  const observarAppState = opcoes.observarAppState ?? false;
   const [estado, setEstado] = useState<EstadoSeguranca>(
     servico?.estado ?? { ativo: false, bloqueado: false, plataformaSuportada: false },
   );
@@ -12,6 +16,8 @@ export function useSeguranca(servico: SegurancaServico | null) {
     if (!servico) return;
     setEstado(servico.estado);
     const desassinar = servico.assinar(setEstado);
+    if (!observarAppState) return desassinar;
+
     const subApp = AppState.addEventListener('change', (next) => {
       if (next === 'background' || next === 'inactive') {
         servico.aoIrParaSegundoPlano();
@@ -23,7 +29,7 @@ export function useSeguranca(servico: SegurancaServico | null) {
       desassinar();
       subApp.remove();
     };
-  }, [servico]);
+  }, [servico, observarAppState]);
 
   const ativar = useCallback(async () => {
     if (!servico) return 'Segurança indisponível.';

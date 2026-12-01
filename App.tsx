@@ -49,7 +49,9 @@ const ABAS: { id: AbaPrincipal; rotulo: string; icone: string }[] = [
 function AppShell() {
   const { paleta } = useTema();
   const servicos = useServicos();
-  const seguranca = useSeguranca(servicos.seguranca ?? null);
+  const seguranca = useSeguranca(servicos.seguranca ?? null, {
+    observarAppState: true,
+  });
   const [aba, setAba] = useState<AbaPrincipal>('home');
   const [pilha, setPilha] = useState<TelaEmpilhada[]>([]);
 

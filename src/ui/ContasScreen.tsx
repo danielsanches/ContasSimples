@@ -14,7 +14,7 @@ import {
 import { RegraNegocioError } from '../model/repositorio';
 import { Conta } from '../model/types';
 import { useContasViewModel } from '../viewmodel/useContasViewModel';
-import { CabecalhoTela } from './componentes';
+import { CabecalhoTela, MenuAcoesModal, OpcaoMenuAcao } from './componentes';
 import { useNavegacao } from './navegacao';
 import { useTema } from './tema';
 import {
@@ -32,6 +32,7 @@ export function ContasScreen() {
 
   const [editando, setEditando] = useState<Conta | null>(null);
   const [modalAberto, setModalAberto] = useState(false);
+  const [menuConta, setMenuConta] = useState<Conta | null>(null);
   const [nome, setNome] = useState('');
   const [saldoTexto, setSaldoTexto] = useState('0,00');
 
@@ -56,19 +57,21 @@ export function ContasScreen() {
     setModalAberto(false);
   };
 
-  const acoes = (c: Conta) => {
-    const botoes: { text: string; style?: 'cancel' | 'destructive'; onPress?: () => void }[] = [
-      { text: 'Editar', onPress: () => abrirModal(c) },
+  const opcoesMenu = (c: Conta): OpcaoMenuAcao[] => {
+    const lista: OpcaoMenuAcao[] = [
+      { rotulo: 'Editar', icone: 'edit', aoTocar: () => abrirModal(c) },
       {
-        text: c.arquivada ? 'Reativar' : 'Arquivar',
-        onPress: () => void vm.alternarArquivada(c),
+        rotulo: c.arquivada ? 'Reativar' : 'Arquivar',
+        icone: c.arquivada ? 'unarchive' : 'archive',
+        aoTocar: () => vm.alternarArquivada(c),
       },
     ];
     if (c.id != null && vm.excluiveis.has(c.id)) {
-      botoes.push({
-        text: 'Excluir',
-        style: 'destructive',
-        onPress: async () => {
+      lista.push({
+        rotulo: 'Excluir',
+        icone: 'delete-outline',
+        destrutiva: true,
+        aoTocar: async () => {
           if (!(await confirmarAlerta('Excluir conta', `Excluir "${c.nome}"?`, 'Excluir'))) {
             return;
           }
@@ -80,8 +83,7 @@ export function ContasScreen() {
         },
       });
     }
-    botoes.push({ text: 'Cancelar', style: 'cancel' });
-    Alert.alert(c.nome, 'Escolha uma ação:', botoes);
+    return lista;
   };
 
   return (
@@ -126,7 +128,7 @@ export function ContasScreen() {
                   {c.arquivada ? ' • Arquivada' : ''}
                 </Text>
               </View>
-              <Pressable onPress={() => acoes(c)} hitSlop={8}>
+              <Pressable onPress={() => setMenuConta(c)} hitSlop={8}>
                 <MaterialIcons name="more-vert" size={22} color={paleta.textoSuave} />
               </Pressable>
             </Pressable>
@@ -185,6 +187,13 @@ export function ContasScreen() {
           </Pressable>
         </Pressable>
       </Modal>
+
+      <MenuAcoesModal
+        visivel={menuConta != null}
+        titulo={menuConta?.nome ?? ''}
+        opcoes={menuConta ? opcoesMenu(menuConta) : []}
+        aoFechar={() => setMenuConta(null)}
+      />
     </View>
   );
 }
