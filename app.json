@@ -1,20 +1,19 @@
 {
   "expo": {
-    "name": "ContasSimples",
-    "slug": "ContasSimples",
+    "name": "Contas Simples",
+    "slug": "contas-simples",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "icon": "./assets/icone.png",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true
     },
     "android": {
+      "package": "com.daniel.contassimples",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#16A34A",
+        "foregroundImage": "./assets/icone.png"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -23,7 +22,9 @@
     },
     "plugins": [
       "expo-sqlite",
-      "expo-sharing"
+      "expo-sharing",
+      "expo-local-authentication",
+      "@react-native-community/datetimepicker"
     ]
   }
 }

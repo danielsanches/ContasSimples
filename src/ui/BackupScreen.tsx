@@ -12,12 +12,17 @@ import {
   View,
 } from 'react-native';
 
+import { BackupAutomatico } from '../model/backupAutomatico';
+import {
+  backupAutomaticoDisponivel,
+  escolherPastaSafExpo,
+} from '../model/destinoSafExpo';
 import { RegraNegocioError } from '../model/repositorio';
 import { useBackupViewModel } from '../viewmodel/useBackupViewModel';
 import { CabecalhoTela } from './componentes';
 import { useNavegacao } from './navegacao';
 import { useTema } from './tema';
-import { confirmarAlerta } from './util';
+import { confirmarAlerta, formatarData } from './util';
 
 export function BackupScreen() {
   const vm = useBackupViewModel();
@@ -67,6 +72,28 @@ export function BackupScreen() {
     }
   };
 
+  const escolherPasta = async () => {
+    try {
+      const pasta = await escolherPastaSafExpo();
+      if (!pasta) return;
+      await vm.ativarAutomatico(pasta.uri, pasta.nome);
+      Alert.alert('Sucesso', 'Backup automático ligado.');
+    } catch (e) {
+      Alert.alert('Erro', String(e));
+    }
+  };
+
+  const backupAgora = async () => {
+    try {
+      await vm.executarAutomaticoAgora();
+      Alert.alert('Sucesso', 'Backup salvo na pasta.');
+    } catch (e) {
+      Alert.alert('Erro', String(e));
+    }
+  };
+
+  const auto = vm.auto;
+
   return (
     <View style={{ flex: 1, backgroundColor: paleta.fundo }}>
       <CabecalhoTela titulo="Backup e restauração" aoVoltar={nav.voltar} />
@@ -99,6 +126,85 @@ export function BackupScreen() {
           </Pressable>
         </View>
 
+        {backupAutomaticoDisponivel && vm.automaticoDisponivel && auto ? (
+          <View
+            style={[
+              estilos.card,
+              { backgroundColor: paleta.superficie, borderColor: paleta.borda },
+            ]}
+          >
+            <Text style={[estilos.titulo, { color: paleta.texto }]}>
+              Backup automático semanal
+            </Text>
+            <Text style={[estilos.desc, { color: paleta.textoSuave }]}>
+              {auto.ativo
+                ? `Pasta: ${auto.nomePasta ?? ''}\n${
+                    auto.ultimo
+                      ? `Último backup: ${formatarData(auto.ultimo)} às ${String(
+                          auto.ultimo.getHours(),
+                        ).padStart(2, '0')}:${String(auto.ultimo.getMinutes()).padStart(
+                          2,
+                          '0',
+                        )}.`
+                      : 'Ainda não houve backup.'
+                  }\nGuarda os ${BackupAutomatico.MANTER} backups mais recentes e executa automaticamente ao abrir o app quando vencido.`
+                : 'Escolha uma pasta (por exemplo, sincronizada pelo Google Drive ou OneDrive) para gravar backups semanais automaticamente.'}
+            </Text>
+
+            {auto.atrasado ? (
+              <Text style={[estilos.alerta, { color: paleta.corDespesa }]}>
+                Backup atrasado. Use "Fazer backup agora" para atualizar.
+              </Text>
+            ) : null}
+            {auto.erro ? (
+              <Text style={[estilos.alerta, { color: paleta.corDespesa }]}>
+                Último erro: {auto.erro}
+              </Text>
+            ) : null}
+
+            <Pressable
+              disabled={vm.ocupado}
+              onPress={() => void escolherPasta()}
+              style={[
+                estilos.botaoPrimario,
+                { backgroundColor: paleta.primaria, opacity: vm.ocupado ? 0.6 : 1 },
+              ]}
+            >
+              <Text style={estilos.botaoPrimarioTexto}>
+                {auto.ativo ? 'Trocar pasta' : 'Escolher pasta'}
+              </Text>
+            </Pressable>
+
+            {auto.ativo ? (
+              <View style={estilos.acoesAuto}>
+                <Pressable
+                  disabled={vm.ocupado}
+                  onPress={() => void backupAgora()}
+                  style={[
+                    estilos.botaoSecundario,
+                    { flex: 1, borderColor: paleta.primaria },
+                  ]}
+                >
+                  <Text
+                    style={[estilos.botaoSecundarioTexto, { color: paleta.primaria }]}
+                  >
+                    Fazer backup agora
+                  </Text>
+                </Pressable>
+                <Pressable
+                  disabled={vm.ocupado}
+                  onPress={() => void vm.desativarAutomatico()}
+                  style={[estilos.botaoTexto]}
+                >
+                  <Text style={{ color: paleta.corPerigo, fontWeight: '700' }}>
+                    Desligar
+                  </Text>
+                </Pressable>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+
         <View
           style={[
             estilos.card,
@@ -129,7 +235,7 @@ export function BackupScreen() {
 }
 
 const estilos = StyleSheet.create({
-  lista: { padding: 16, gap: 14 },
+  lista: { padding: 16, gap: 14, paddingBottom: 32 },
   card: {
     borderRadius: 16,
     borderWidth: StyleSheet.hairlineWidth,
@@ -138,6 +244,7 @@ const estilos = StyleSheet.create({
   },
   titulo: { fontSize: 16, fontWeight: '700' },
   desc: { fontSize: 13, lineHeight: 19 },
+  alerta: { fontSize: 12, fontWeight: '600' },
   botaoPrimario: {
     paddingVertical: 13,
     borderRadius: 12,
@@ -153,4 +260,6 @@ const estilos = StyleSheet.create({
     marginTop: 4,
   },
   botaoSecundarioTexto: { fontSize: 14, fontWeight: '700' },
+  acoesAuto: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  botaoTexto: { paddingHorizontal: 12, paddingVertical: 10 },
 });

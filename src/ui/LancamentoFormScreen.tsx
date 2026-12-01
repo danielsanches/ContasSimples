@@ -1,9 +1,12 @@
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { MaterialIcons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -41,6 +44,7 @@ export function LancamentoFormScreen({
   const [descricao, setDescricao] = useState(existente?.descricao ?? '');
   const [valorTexto, setValorTexto] = useState(textoMoedaDe(existente?.valor ?? 0));
   const [dataTexto, setDataTexto] = useState(formatarData(vm.data));
+  const [mostrarDatePicker, setMostrarDatePicker] = useState(false);
   const [observacao, setObservacao] = useState(existente?.observacao ?? '');
   const [parcelasTexto, setParcelasTexto] = useState('');
   const [modalOrigem, setModalOrigem] = useState(false);
@@ -117,7 +121,10 @@ export function LancamentoFormScreen({
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: paleta.fundo }}>
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: paleta.fundo }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
       <CabecalhoTela titulo={vm.titulo} aoVoltar={nav.voltar} />
 
       {!vm.pronto ? (
@@ -178,23 +185,61 @@ export function LancamentoFormScreen({
           </View>
 
           <View style={estilos.campo}>
-            <Text style={[estilos.label, { color: paleta.textoSuave }]}>
-              Data (dd/mm/aaaa)
-            </Text>
-            <TextInput
-              value={dataTexto}
-              onChangeText={atualizarData}
-              placeholder="dd/mm/aaaa"
-              placeholderTextColor={paleta.textoSuave}
-              style={[
-                estilos.input,
-                {
-                  backgroundColor: paleta.superficie,
-                  borderColor: paleta.borda,
-                  color: paleta.texto,
-                },
-              ]}
-            />
+            <Text style={[estilos.label, { color: paleta.textoSuave }]}>Data</Text>
+            {Platform.OS === 'web' ? (
+              <TextInput
+                value={dataTexto}
+                onChangeText={atualizarData}
+                placeholder="dd/mm/aaaa"
+                placeholderTextColor={paleta.textoSuave}
+                style={[
+                  estilos.input,
+                  {
+                    backgroundColor: paleta.superficie,
+                    borderColor: paleta.borda,
+                    color: paleta.texto,
+                  },
+                ]}
+              />
+            ) : (
+              <>
+                <Pressable
+                  onPress={() => setMostrarDatePicker(true)}
+                  style={[
+                    estilos.seletor,
+                    { backgroundColor: paleta.superficie, borderColor: paleta.borda },
+                  ]}
+                >
+                  <MaterialIcons
+                    name="calendar-today"
+                    size={18}
+                    color={paleta.textoSuave}
+                  />
+                  <Text style={[estilos.seletorTexto, { color: paleta.texto }]}>
+                    {formatarData(vm.data)}
+                  </Text>
+                </Pressable>
+                {mostrarDatePicker ? (
+                  <DateTimePicker
+                    value={vm.data}
+                    mode="date"
+                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                    onChange={(_ev, escolhida) => {
+                      setMostrarDatePicker(Platform.OS === 'ios');
+                      if (escolhida) {
+                        const limpa = criarDataLocal(
+                          escolhida.getFullYear(),
+                          escolhida.getMonth() + 1,
+                          escolhida.getDate(),
+                        );
+                        vm.definirData(limpa);
+                        setDataTexto(formatarData(limpa));
+                      }
+                    }}
+                  />
+                ) : null}
+              </>
+            )}
           </View>
 
           <View style={estilos.campo}>
@@ -417,7 +462,7 @@ export function LancamentoFormScreen({
           </View>
         </Pressable>
       </Modal>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

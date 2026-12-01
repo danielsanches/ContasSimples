@@ -23,3 +23,11 @@ App de controle financeiro pessoal (Android, offline-first em SQLite) portado do
 - `App.tsx` inicializa `ExpoSqliteAdapter`, `criarServicos`, tema persistido e o shell de navegação.
 - Fora do escopo nesta etapa: bloqueio por biometria (`expo-local-authentication`) e backup automático em pasta SAF/background (Android).
 - Validado: `npm run typecheck` (`tsc --noEmit`) limpo; `npm test` (12/12 passando). Pendente: executar em aparelho/emulador Android (`npm run android`).
+
+## 2026-12-01 — Etapa 3: Paridade final (biometria, DatePicker, filtros, backup SAF, ícone) e revisão
+- Identidade e ícone: `assets/icone.png` copiado do Flutter; `app.json` configurado (`Contas Simples`, `com.daniel.contassimples`, ícone adaptativo `#16A34A`, `userInterfaceStyle: "automatic"`).
+- Biometria: `SegurancaServico` (`src/model/seguranca.ts`), adaptador `expo-local-authentication` (`src/model/segurancaExpo.ts`), hook `useSeguranca` (carência 15s via `AppState`), `BloqueioScreen` e toggle em `MaisScreen`.
+- Formulário e Relatórios: `DateTimePicker` nativo + `KeyboardAvoidingView` em `LancamentoFormScreen`; modal completo de filtros (situação, categoria, subcategoria, cartão) com badge em `RelatoriosScreen`.
+- Backup automático SAF Android: `DestinoSafExpo` (`expo-file-system` `Directory`/`File`), card completo em `BackupScreen` e execução automática ao abrir o app (`executarSeVencido`) em `App.tsx`.
+- Revisão: corrigido efeito de carga em `useLancamentoFormViewModel` (evita recarga ao trocar tipo) e renomeado `vitest.config.mts` (0 warnings).
+- Validado: `npm run typecheck` limpo; `npm test` (14/14 testes em 4 arquivos, incluindo `tests/seguranca.test.ts`). Pendente: teste em aparelho físico Android (biometria, SAF, teclado e build APK).

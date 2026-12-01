@@ -11,9 +11,13 @@ import {
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackupAutomatico } from './src/model/backupAutomatico';
+import { DestinoSafExpo, backupAutomaticoDisponivel } from './src/model/destinoSafExpo';
 import { ExpoSqliteAdapter } from './src/model/expoDb';
+import { criarSegurancaExpo } from './src/model/segurancaExpo';
 import { ServicosApp, criarServicos } from './src/model/servicos';
 import { BackupScreen } from './src/ui/BackupScreen';
+import { BloqueioScreen } from './src/ui/BloqueioScreen';
 import { CartaoMesScreen } from './src/ui/CartaoMesScreen';
 import { CartoesScreen } from './src/ui/CartoesScreen';
 import { CategoriasScreen } from './src/ui/CategoriasScreen';
@@ -30,7 +34,8 @@ import {
 import { PerfilScreen } from './src/ui/PerfilScreen';
 import { RelatoriosScreen } from './src/ui/RelatoriosScreen';
 import { ModoTema, TemaProvider, useTema } from './src/ui/tema';
-import { AppProvider } from './src/viewmodel/appContext';
+import { AppProvider, useServicos } from './src/viewmodel/appContext';
+import { useSeguranca } from './src/viewmodel/useSeguranca';
 
 const CHAVE_TEMA = 'tema';
 
@@ -43,6 +48,8 @@ const ABAS: { id: AbaPrincipal; rotulo: string; icone: string }[] = [
 
 function AppShell() {
   const { paleta } = useTema();
+  const servicos = useServicos();
+  const seguranca = useSeguranca(servicos.seguranca ?? null);
   const [aba, setAba] = useState<AbaPrincipal>('home');
   const [pilha, setPilha] = useState<TelaEmpilhada[]>([]);
 
@@ -115,6 +122,18 @@ function AppShell() {
     }
   };
 
+  if (seguranca.bloqueado) {
+    return (
+      <SafeAreaView
+        style={{ flex: 1, backgroundColor: paleta.fundo }}
+        edges={['top', 'bottom']}
+      >
+        <StatusBar style={paleta.escuro ? 'light' : 'dark'} />
+        <BloqueioScreen aoDesbloquear={seguranca.desbloquear} />
+      </SafeAreaView>
+    );
+  }
+
   return (
     <NavegacaoProvider valor={nav}>
       <SafeAreaView
@@ -175,7 +194,15 @@ export default function App() {
     (async () => {
       try {
         const db = await ExpoSqliteAdapter.abrir();
-        const s = await criarServicos(db);
+        const s = await criarServicos(db, 'Usuário', {
+          seguranca: (repo) => criarSegurancaExpo(repo),
+          automatico: backupAutomaticoDisponivel
+            ? (repo, backup) =>
+                new BackupAutomatico(repo, backup, new DestinoSafExpo())
+            : undefined,
+        });
+        // Garantia ao abrir o app: grava backup semanal se já estiver vencido.
+        void s.automatico?.executarSeVencido().catch(() => {});
         const temaSalvo = await s.repo.obterPreferencia(CHAVE_TEMA);
         if (!ativo) return;
         if (temaSalvo === 'light' || temaSalvo === 'dark' || temaSalvo === 'system') {

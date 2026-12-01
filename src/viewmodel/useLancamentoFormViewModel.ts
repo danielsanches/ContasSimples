@@ -102,6 +102,9 @@ export function useLancamentoFormViewModel(
   const [pronto, setPronto] = useState(false);
   const [salvando, setSalvando] = useState(false);
 
+  const tipoInicialEfetivo =
+    existente?.tipo ?? opcoes.tipoInicial ?? TipoLancamento.Despesa;
+
   useEffect(() => {
     let ativo = true;
     (async () => {
@@ -119,7 +122,7 @@ export function useLancamentoFormViewModel(
             : existente.contaId != null
               ? `conta:${existente.contaId}`
               : null;
-      } else if (tipo === TipoLancamento.Despesa) {
+      } else if (tipoInicialEfetivo === TipoLancamento.Despesa) {
         const pref = await servicos.repo.formaPagamentoDespesaPreferida();
         origemInicial =
           pref.cartaoId != null
@@ -129,7 +132,7 @@ export function useLancamentoFormViewModel(
               : null;
       }
       const elegiveis =
-        tipo === TipoLancamento.Receita
+        tipoInicialEfetivo === TipoLancamento.Receita
           ? todasFontes.filter((f) => !f.ehCartao)
           : todasFontes;
       origemInicial ??= elegiveis[0]?.chave ?? null;
@@ -143,7 +146,7 @@ export function useLancamentoFormViewModel(
     return () => {
       ativo = false;
     };
-  }, [servicos, existente, tipo]);
+  }, [servicos, existente, tipoInicialEfetivo]);
 
   const fontesOrigem = useMemo(
     () => (tipo === TipoLancamento.Receita ? fontes.filter((f) => !f.ehCartao) : fontes),

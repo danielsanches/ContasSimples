@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,7 +11,7 @@ import {
   View,
 } from 'react-native';
 
-import { RelCategoria } from '../model/types';
+import { RelCategoria, RelFiltros } from '../model/types';
 import {
   PeriodoEvolucao,
   useRelatoriosViewModel,
@@ -28,6 +29,35 @@ export function RelatoriosScreen() {
   const vm = useRelatoriosViewModel();
   const { paleta } = useTema();
   const [expandida, setExpandida] = useState<number | null>(null);
+  const [modalFiltros, setModalFiltros] = useState(false);
+  const [rascunho, setRascunho] = useState<RelFiltros>(vm.filtros);
+
+  const abrirFiltros = () => {
+    setRascunho({ ...vm.filtros });
+    setModalFiltros(true);
+  };
+
+  const aplicarFiltros = () => {
+    vm.definirFiltros({ ...rascunho });
+    setModalFiltros(false);
+  };
+
+  const limparFiltros = () => {
+    const limpo: RelFiltros = {
+      baseCartao: vm.filtros.baseCartao,
+      categoriaPaiId: null,
+      subCategoriaId: null,
+      cartaoId: null,
+      confirmado: null,
+    };
+    setRascunho(limpo);
+    vm.definirFiltros(limpo);
+    setModalFiltros(false);
+  };
+
+  const paiSelecionado =
+    vm.pais.find((p) => p.id === rascunho.categoriaPaiId) ?? null;
+  const subcategorias = paiSelecionado?.subcategorias ?? [];
 
   const escolherBase = () => {
     Alert.alert(
@@ -57,7 +87,27 @@ export function RelatoriosScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: paleta.fundo }}>
-      <CabecalhoTela titulo="Relatórios" />
+      <CabecalhoTela
+        titulo="Relatórios"
+        direita={
+          <Pressable onPress={abrirFiltros} hitSlop={8} style={{ position: 'relative' }}>
+            <MaterialIcons name="filter-list" size={24} color={paleta.texto} />
+            {vm.temFiltro ? (
+              <View
+                style={{
+                  position: 'absolute',
+                  top: -2,
+                  right: -2,
+                  width: 9,
+                  height: 9,
+                  borderRadius: 5,
+                  backgroundColor: paleta.primaria,
+                }}
+              />
+            ) : null}
+          </Pressable>
+        }
+      />
 
       {!vm.rel ? (
         <View style={estilos.centro}>
@@ -290,6 +340,260 @@ export function RelatoriosScreen() {
           )}
         </ScrollView>
       )}
+
+      <Modal visible={modalFiltros} transparent animationType="slide">
+        <Pressable style={estilos.modalFundo} onPress={() => setModalFiltros(false)}>
+          <Pressable
+            style={[estilos.modalSheet, { backgroundColor: paleta.superficie }]}
+            onPress={() => {}}
+          >
+            <ScrollView contentContainerStyle={{ gap: 14 }}>
+              <Text style={[estilos.modalTitulo, { color: paleta.texto }]}>
+                Filtros do relatório
+              </Text>
+
+              <View style={{ gap: 6 }}>
+                <Text style={[estilos.filtroLabel, { color: paleta.textoSuave }]}>
+                  Situação
+                </Text>
+                <BotaoSegmentado<string>
+                  opcoes={[
+                    { valor: 'todos', rotulo: 'Todos' },
+                    { valor: 'pago', rotulo: 'Pagos' },
+                    { valor: 'pendente', rotulo: 'Pendentes' },
+                  ]}
+                  selecionado={
+                    rascunho.confirmado == null
+                      ? 'todos'
+                      : rascunho.confirmado
+                        ? 'pago'
+                        : 'pendente'
+                  }
+                  aoSelecionar={(v) =>
+                    setRascunho((r) => ({
+                      ...r,
+                      confirmado: v === 'todos' ? null : v === 'pago',
+                    }))
+                  }
+                />
+              </View>
+
+              <View style={{ gap: 6 }}>
+                <Text style={[estilos.filtroLabel, { color: paleta.textoSuave }]}>
+                  Categoria
+                </Text>
+                <View style={estilos.chipsWrap}>
+                  <Pressable
+                    onPress={() =>
+                      setRascunho((r) => ({
+                        ...r,
+                        categoriaPaiId: null,
+                        subCategoriaId: null,
+                      }))
+                    }
+                    style={[
+                      estilos.chip,
+                      {
+                        borderColor: paleta.borda,
+                        backgroundColor:
+                          rascunho.categoriaPaiId == null
+                            ? paleta.primaria
+                            : paleta.superficieSecundaria,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={{
+                        color:
+                          rascunho.categoriaPaiId == null ? '#FFFFFF' : paleta.texto,
+                        fontSize: 12,
+                        fontWeight: '600',
+                      }}
+                    >
+                      Todas
+                    </Text>
+                  </Pressable>
+                  {vm.pais.map((p) => {
+                    const ativa = rascunho.categoriaPaiId === p.id;
+                    return (
+                      <Pressable
+                        key={p.id}
+                        onPress={() =>
+                          setRascunho((r) => ({
+                            ...r,
+                            categoriaPaiId: p.id!,
+                            subCategoriaId: null,
+                          }))
+                        }
+                        style={[
+                          estilos.chip,
+                          {
+                            borderColor: paleta.borda,
+                            backgroundColor: ativa
+                              ? paleta.primaria
+                              : paleta.superficieSecundaria,
+                          },
+                        ]}
+                      >
+                        <Text
+                          style={{
+                            color: ativa ? '#FFFFFF' : paleta.texto,
+                            fontSize: 12,
+                            fontWeight: '600',
+                          }}
+                        >
+                          {p.nome}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+
+              {subcategorias.length > 0 ? (
+                <View style={{ gap: 6 }}>
+                  <Text style={[estilos.filtroLabel, { color: paleta.textoSuave }]}>
+                    Subcategoria
+                  </Text>
+                  <View style={estilos.chipsWrap}>
+                    <Pressable
+                      onPress={() =>
+                        setRascunho((r) => ({ ...r, subCategoriaId: null }))
+                      }
+                      style={[
+                        estilos.chip,
+                        {
+                          borderColor: paleta.borda,
+                          backgroundColor:
+                            rascunho.subCategoriaId == null
+                              ? paleta.primaria
+                              : paleta.superficieSecundaria,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={{
+                          color:
+                            rascunho.subCategoriaId == null ? '#FFFFFF' : paleta.texto,
+                          fontSize: 12,
+                          fontWeight: '600',
+                        }}
+                      >
+                        Todas
+                      </Text>
+                    </Pressable>
+                    {subcategorias.map((s) => {
+                      const ativa = rascunho.subCategoriaId === s.id;
+                      return (
+                        <Pressable
+                          key={s.id}
+                          onPress={() =>
+                            setRascunho((r) => ({ ...r, subCategoriaId: s.id! }))
+                          }
+                          style={[
+                            estilos.chip,
+                            {
+                              borderColor: paleta.borda,
+                              backgroundColor: ativa
+                                ? paleta.primaria
+                                : paleta.superficieSecundaria,
+                            },
+                          ]}
+                        >
+                          <Text
+                            style={{
+                              color: ativa ? '#FFFFFF' : paleta.texto,
+                              fontSize: 12,
+                              fontWeight: '600',
+                            }}
+                          >
+                            {s.nome}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </View>
+              ) : null}
+
+              {vm.cartoes.length > 0 ? (
+                <View style={{ gap: 6 }}>
+                  <Text style={[estilos.filtroLabel, { color: paleta.textoSuave }]}>
+                    Cartão
+                  </Text>
+                  <View style={estilos.chipsWrap}>
+                    <Pressable
+                      onPress={() => setRascunho((r) => ({ ...r, cartaoId: null }))}
+                      style={[
+                        estilos.chip,
+                        {
+                          borderColor: paleta.borda,
+                          backgroundColor:
+                            rascunho.cartaoId == null
+                              ? paleta.primaria
+                              : paleta.superficieSecundaria,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={{
+                          color: rascunho.cartaoId == null ? '#FFFFFF' : paleta.texto,
+                          fontSize: 12,
+                          fontWeight: '600',
+                        }}
+                      >
+                        Todos
+                      </Text>
+                    </Pressable>
+                    {vm.cartoes.map((c) => {
+                      const ativa = rascunho.cartaoId === c.id;
+                      return (
+                        <Pressable
+                          key={c.id}
+                          onPress={() => setRascunho((r) => ({ ...r, cartaoId: c.id! }))}
+                          style={[
+                            estilos.chip,
+                            {
+                              borderColor: paleta.borda,
+                              backgroundColor: ativa
+                                ? paleta.primaria
+                                : paleta.superficieSecundaria,
+                            },
+                          ]}
+                        >
+                          <Text
+                            style={{
+                              color: ativa ? '#FFFFFF' : paleta.texto,
+                              fontSize: 12,
+                              fontWeight: '600',
+                            }}
+                          >
+                            {c.nome}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </View>
+              ) : null}
+
+              <View style={estilos.modalAcoes}>
+                <Pressable onPress={limparFiltros} style={estilos.btnSec}>
+                  <Text style={{ color: paleta.textoSuave, fontWeight: '600' }}>
+                    Limpar
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={aplicarFiltros}
+                  style={[estilos.btnPrim, { backgroundColor: paleta.primaria }]}
+                >
+                  <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>Aplicar</Text>
+                </Pressable>
+              </View>
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
@@ -334,4 +638,27 @@ const estilos = StyleSheet.create({
   barraTrack: { height: 112, justifyContent: 'flex-end' },
   barraColFill: { width: 16, borderRadius: 6 },
   barraLabel: { fontSize: 10, marginTop: 6 },
+  modalFundo: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'flex-end',
+  },
+  modalSheet: {
+    maxHeight: '80%',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    padding: 18,
+  },
+  modalTitulo: { fontSize: 17, fontWeight: '700' },
+  filtroLabel: { fontSize: 12, fontWeight: '700' },
+  chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 18,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  modalAcoes: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 6 },
+  btnSec: { paddingHorizontal: 14, paddingVertical: 10 },
+  btnPrim: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 10 },
 });

@@ -1,8 +1,10 @@
 import { BackupServico } from './backup';
+import { BackupAutomatico } from './backupAutomatico';
 import { inicializarBanco } from './banco';
 import { SqliteDb } from './db';
 import { RelatorioServico } from './relatorio';
 import { Repositorio } from './repositorio';
+import { SegurancaServico } from './seguranca';
 
 type Ouvinte = () => void;
 
@@ -33,18 +35,33 @@ export interface ServicosApp {
   readonly relatorio: RelatorioServico;
   readonly backup: BackupServico;
   readonly mudancas: NotificadorMudancas;
+  readonly seguranca?: SegurancaServico;
+  readonly automatico?: BackupAutomatico;
 }
 
 export async function criarServicos(
   db: SqliteDb,
   nomePadrao = 'Usuário',
+  extras: {
+    seguranca?: (repo: Repositorio) => SegurancaServico;
+    automatico?: (repo: Repositorio, backup: BackupServico) => BackupAutomatico;
+  } = {},
 ): Promise<ServicosApp> {
   await inicializarBanco(db, nomePadrao);
+  const repo = new Repositorio(db);
+  const relatorio = new RelatorioServico(db);
+  const backup = new BackupServico(db);
+  const seguranca = extras.seguranca?.(repo);
+  if (seguranca) await seguranca.carregar();
+  const automatico = extras.automatico?.(repo, backup);
+
   return {
     db,
-    repo: new Repositorio(db),
-    relatorio: new RelatorioServico(db),
-    backup: new BackupServico(db),
+    repo,
+    relatorio,
+    backup,
     mudancas: new NotificadorMudancas(),
+    seguranca,
+    automatico,
   };
 }

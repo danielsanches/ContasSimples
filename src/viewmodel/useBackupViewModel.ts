@@ -1,5 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
+import { EstadoBackupAuto } from '../model/backupAutomatico';
 import { ServicosApp } from '../model/servicos';
 import { useServicos } from './appContext';
 
@@ -13,6 +14,17 @@ export function gerarNomeArquivoBackup(agora: Date = new Date()): string {
 export function useBackupViewModel(servicosInjetados?: ServicosApp) {
   const servicos = servicosInjetados ?? useServicos();
   const [ocupado, setOcupado] = useState(false);
+  const [auto, setAuto] = useState<EstadoBackupAuto | null>(null);
+
+  const carregarAuto = useCallback(async () => {
+    if (!servicos.automatico) return;
+    const estado = await servicos.automatico.estado();
+    setAuto(estado);
+  }, [servicos]);
+
+  useEffect(() => {
+    void carregarAuto();
+  }, [carregarAuto]);
 
   const executar = useCallback(async <T,>(acao: () => Promise<T>): Promise<T> => {
     setOcupado(true);
@@ -37,11 +49,47 @@ export function useBackupViewModel(servicosInjetados?: ServicosApp) {
     [executar, servicos],
   );
 
+  const ativarAutomatico = useCallback(
+    (uri: string, nome: string) =>
+      executar(async () => {
+        if (!servicos.automatico) return;
+        await servicos.automatico.definirPasta(uri, nome);
+        await servicos.automatico.executar();
+        await carregarAuto();
+      }),
+    [executar, servicos, carregarAuto],
+  );
+
+  const executarAutomaticoAgora = useCallback(
+    () =>
+      executar(async () => {
+        if (!servicos.automatico) return;
+        await servicos.automatico.executar();
+        await carregarAuto();
+      }),
+    [executar, servicos, carregarAuto],
+  );
+
+  const desativarAutomatico = useCallback(
+    () =>
+      executar(async () => {
+        if (!servicos.automatico) return;
+        await servicos.automatico.desativar();
+        await carregarAuto();
+      }),
+    [executar, servicos, carregarAuto],
+  );
+
   return {
     ocupado,
+    auto,
+    automaticoDisponivel: servicos.automatico != null,
     gerarNomeArquivo: gerarNomeArquivoBackup,
     executar,
     exportarJson,
     restaurarJson,
+    ativarAutomatico,
+    executarAutomaticoAgora,
+    desativarAutomatico,
   };
 }

@@ -1,14 +1,23 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
+import { useServicos } from '../viewmodel/appContext';
+import { useSeguranca } from '../viewmodel/useSeguranca';
 import { BotaoSegmentado, CabecalhoTela } from './componentes';
 import { TelaEmpilhada, useNavegacao } from './navegacao';
 import { ModoTema, useTema } from './tema';
 
 export function MaisScreen() {
   const { modo, paleta, definirModo } = useTema();
+  const servicos = useServicos();
+  const seguranca = useSeguranca(servicos.seguranca ?? null);
   const nav = useNavegacao();
+
+  const alternarBiometria = async (ligar: boolean) => {
+    const erro = ligar ? await seguranca.ativar() : await seguranca.desativar();
+    if (erro) Alert.alert('Segurança', erro);
+  };
 
   const itens: { titulo: string; icone: string; tela: TelaEmpilhada }[] = [
     { titulo: 'Contas', icone: 'account-balance-wallet', tela: { tipo: 'contas' } },
@@ -58,6 +67,35 @@ export function MaisScreen() {
           ))}
         </View>
 
+        {seguranca.plataformaSuportada ? (
+          <View
+            style={[
+              estilos.card,
+              {
+                backgroundColor: paleta.superficie,
+                borderColor: paleta.borda,
+                padding: 14,
+              },
+            ]}
+          >
+            <View style={estilos.switchRow}>
+              <MaterialIcons name="fingerprint" size={22} color={paleta.primaria} />
+              <View style={{ flex: 1 }}>
+                <Text style={[estilos.titulo, { color: paleta.texto }]}>
+                  Bloqueio por biometria
+                </Text>
+                <Text style={[estilos.sub, { color: paleta.textoSuave }]}>
+                  Pede biometria ou PIN após 15s em segundo plano
+                </Text>
+              </View>
+              <Switch
+                value={seguranca.ativo}
+                onValueChange={(v) => void alternarBiometria(v)}
+              />
+            </View>
+          </View>
+        ) : null}
+
         <View
           style={[
             estilos.card,
@@ -99,6 +137,12 @@ const estilos = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 15,
   },
+  switchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
   titulo: { flex: 1, fontSize: 15, fontWeight: '600' },
+  sub: { fontSize: 12, marginTop: 2 },
   secao: { fontSize: 14, fontWeight: '700' },
 });
