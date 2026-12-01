@@ -37,3 +37,9 @@ App de controle financeiro pessoal (Android, offline-first em SQLite) portado do
 - `DestinoSafExpo.gravar`: verifica se já existe arquivo com o mesmo nome na pasta via `dir.list()` e remove antes de recriar, evitando erro ou duplicata `... (1).json` ao rodar backup duas vezes no mesmo dia.
 - `useSeguranca`: opção `observarAppState` ativada apenas em `AppShell` (`App.tsx`), eliminando listener duplicado quando `MaisScreen` está montada.
 - Validado: `npm run typecheck` limpo; `npm test` (14/14 passando). Pendente: validação em aparelho Android.
+
+## 2026-12-01 — Paridade visual com Flutter (gráfico circular e swipe nos lançamentos)
+- Instalado `react-native-svg` e criado `GraficoRosca` (`src/ui/GraficoRosca.tsx`), integrado em `HomeScreen` (Total + maiores gastos) e `RelatoriosScreen` (Despesas/Receitas + lista expansível).
+- `ListaLancamentosPorDia`: cabeçalho com dia da semana + saldo líquido do dia, linhas limpas (pill `Fixa`, status `Pendente`/`Pago`) e gesto de deslizar para a esquerda (`PanResponder` + `Animated`) revelando `Pago/Pendente`, `Editar` e `Remover`.
+- Tema escuro ajustado para a paleta verde-escura do Flutter (`#0D1310` / `#141D18`) e pill de destaque na barra de abas em `App.tsx`.
+- Validado: `npm run typecheck`, `npm test` (14/14) e build APK `arm64-v8a-release`.

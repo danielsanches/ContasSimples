@@ -163,15 +163,33 @@ function AppShell() {
                   onPress={() => setAba(item.id)}
                   style={estilos.tabItem}
                 >
-                  <MaterialIcons
-                    name={item.icone as any}
-                    size={24}
-                    color={ativa ? paleta.primaria : paleta.textoSuave}
-                  />
+                  <View
+                    style={[
+                      estilos.tabPill,
+                      ativa && {
+                        backgroundColor: paleta.escuro ? '#14532D' : '#DCFCE7',
+                      },
+                    ]}
+                  >
+                    <MaterialIcons
+                      name={item.icone as any}
+                      size={22}
+                      color={
+                        ativa
+                          ? paleta.escuro
+                            ? '#FFFFFF'
+                            : '#15803D'
+                          : paleta.textoSuave
+                      }
+                    />
+                  </View>
                   <Text
                     style={[
                       estilos.tabTexto,
-                      { color: ativa ? paleta.primaria : paleta.textoSuave },
+                      {
+                        color: ativa ? paleta.texto : paleta.textoSuave,
+                        fontWeight: ativa ? '700' : '500',
+                      },
                     ]}
                   >
                     {item.rotulo}
@@ -270,7 +288,12 @@ const estilos = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
+    gap: 3,
+  },
+  tabPill: {
+    paddingHorizontal: 18,
+    paddingVertical: 4,
+    borderRadius: 16,
   },
   tabTexto: {
     fontSize: 11,

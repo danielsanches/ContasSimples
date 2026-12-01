@@ -22,6 +22,7 @@ import {
   IconeCategoria,
   SeletorMes,
 } from './componentes';
+import { GraficoRosca } from './GraficoRosca';
 import { useTema } from './tema';
 import { formatarMoeda } from './util';
 
@@ -180,9 +181,18 @@ export function RelatoriosScreen() {
               <View
                 style={[
                   estilos.card,
-                  { backgroundColor: paleta.superficie, borderColor: paleta.borda },
+                  {
+                    backgroundColor: paleta.superficie,
+                    borderColor: paleta.borda,
+                    paddingTop: 12,
+                  },
                 ]}
               >
+                <GraficoRosca
+                  fatias={vm.itens.map((c) => ({ valor: c.valor, cor: c.cor }))}
+                  rotulo={vm.despesas ? 'Despesas' : 'Receitas'}
+                  total={vm.total}
+                />
                 {vm.itens.map((cat: RelCategoria, idx) => {
                   const aberta = expandida === cat.id;
                   return (
@@ -201,36 +211,59 @@ export function RelatoriosScreen() {
                         onPress={() => setExpandida(aberta ? null : cat.id)}
                         style={estilos.catLinha}
                       >
-                        <IconeCategoria icone={cat.icone} cor={cat.cor} tamanho={36} />
+                        <IconeCategoria icone={cat.icone} cor={cat.cor} tamanho={38} />
                         <View style={{ flex: 1 }}>
-                          <Text style={[estilos.catNome, { color: paleta.texto }]}>
-                            {cat.nome}
-                          </Text>
                           <View
-                            style={[
-                              estilos.barraFundo,
-                              { backgroundColor: paleta.superficieSecundaria },
-                            ]}
+                            style={{
+                              flexDirection: 'row',
+                              justifyContent: 'space-between',
+                              gap: 8,
+                            }}
+                          >
+                            <Text
+                              style={[estilos.catNome, { color: paleta.texto, flex: 1 }]}
+                              numberOfLines={1}
+                            >
+                              {cat.nome}
+                            </Text>
+                            <Text style={[estilos.catValor, { color: paleta.texto }]}>
+                              {formatarMoeda(cat.valor)}
+                            </Text>
+                          </View>
+                          <View
+                            style={{
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              gap: 10,
+                              marginTop: 5,
+                            }}
                           >
                             <View
                               style={[
-                                estilos.barraFill,
-                                {
-                                  backgroundColor: cat.cor,
-                                  width: `${Math.min(100, Math.max(4, cat.percentual))}%`,
-                                },
+                                estilos.barraFundo,
+                                { flex: 1, backgroundColor: `${cat.cor}26` },
                               ]}
-                            />
+                            >
+                              <View
+                                style={[
+                                  estilos.barraFill,
+                                  {
+                                    backgroundColor: cat.cor,
+                                    width: `${Math.min(100, Math.max(3, cat.percentual))}%`,
+                                  },
+                                ]}
+                              />
+                            </View>
+                            <Text style={[estilos.catPct, { color: paleta.textoSuave }]}>
+                              {cat.percentual.toFixed(1).replace('.', ',')}%
+                            </Text>
                           </View>
                         </View>
-                        <View style={{ alignItems: 'flex-end' }}>
-                          <Text style={[estilos.catValor, { color: paleta.texto }]}>
-                            {formatarMoeda(cat.valor)}
-                          </Text>
-                          <Text style={[estilos.catPct, { color: paleta.textoSuave }]}>
-                            {cat.percentual.toFixed(1).replace('.', ',')}%
-                          </Text>
-                        </View>
+                        <MaterialIcons
+                          name={aberta ? 'expand-less' : 'expand-more'}
+                          size={22}
+                          color={paleta.textoSuave}
+                        />
                       </Pressable>
 
                       {aberta ? (
