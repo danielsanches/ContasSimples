@@ -139,7 +139,7 @@ function AppShell() {
   return (
     <NavegacaoProvider valor={nav}>
       <SafeAreaView
-        style={{ flex: 1, backgroundColor: paleta.superficie }}
+        style={{ flex: 1, backgroundColor: paleta.fundo }}
         edges={['top', 'bottom']}
       >
         <StatusBar style={paleta.escuro ? 'light' : 'dark'} />
@@ -167,7 +167,7 @@ function AppShell() {
                     style={[
                       estilos.tabPill,
                       ativa && {
-                        backgroundColor: paleta.escuro ? '#14532D' : '#DCFCE7',
+                        backgroundColor: paleta.primariaContainer,
                       },
                     ]}
                   >
@@ -178,7 +178,7 @@ function AppShell() {
                         ativa
                           ? paleta.escuro
                             ? '#FFFFFF'
-                            : '#15803D'
+                            : '#065F46'
                           : paleta.textoSuave
                       }
                     />

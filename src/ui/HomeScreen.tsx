@@ -53,7 +53,7 @@ export function HomeScreen() {
         />
       }
     >
-      <FaixaDestaque cor="#0F8A5F">
+      <FaixaDestaque>
         <View style={estilos.saudacaoRow}>
           <MaterialIcons name={saudacao.icone as any} size={18} color="#FDE047" />
           <Text style={estilos.saudacao}>{saudacao.texto}</Text>

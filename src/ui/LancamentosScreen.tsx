@@ -25,12 +25,7 @@ export function LancamentosScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: paleta.fundo }}>
-      <View
-        style={[
-          estilos.topo,
-          { backgroundColor: paleta.superficie, borderBottomColor: paleta.borda },
-        ]}
-      >
+      <View style={[estilos.topo, { backgroundColor: paleta.fundo }]}>
         {vm.buscando ? (
           <TextInput
             autoFocus
@@ -179,13 +174,13 @@ export function LancamentosScreen() {
       )}
 
       <Pressable
-        style={[estilos.fab, { backgroundColor: paleta.primaria }]}
+        style={[estilos.fab, { backgroundColor: paleta.fabFundo }]}
         onPress={() =>
           nav.abrir({ tipo: 'lancamentoForm', tipoLancamento: TipoLancamento.Despesa })
         }
       >
-        <MaterialIcons name="add" size={24} color="#FFFFFF" />
-        <Text style={estilos.fabTexto}>Novo</Text>
+        <MaterialIcons name="add" size={24} color={paleta.fabTexto} />
+        <Text style={[estilos.fabTexto, { color: paleta.fabTexto }]}>Novo</Text>
       </Pressable>
     </View>
   );
@@ -197,10 +192,9 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
     gap: 12,
   },
-  titulo: { flex: 1, fontSize: 19, fontWeight: '700' },
+  titulo: { flex: 1, fontSize: 22, fontWeight: '700' },
   campoBusca: { flex: 1, fontSize: 16, paddingVertical: 2 },
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   lista: { paddingHorizontal: 16, paddingBottom: 96, gap: 16 },

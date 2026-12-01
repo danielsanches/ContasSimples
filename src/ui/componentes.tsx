@@ -1,10 +1,21 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import React from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { nomeMes } from '../model/types';
-import { useTema } from './tema';
+import { VERDE_ESCURO, VERDE_MARCA, useTema } from './tema';
 import { CORES_DISPONIVEIS, NOMES_ICONES, iconeMaterialDe } from './util';
+
+function escurecerHex(hex: string, fator = 0.4): string {
+  const limpo = hex.replace('#', '');
+  if (limpo.length !== 6) return VERDE_ESCURO;
+  const r = Math.round(Number.parseInt(limpo.slice(0, 2), 16) * (1 - fator));
+  const g = Math.round(Number.parseInt(limpo.slice(2, 4), 16) * (1 - fator));
+  const b = Math.round(Number.parseInt(limpo.slice(4, 6), 16) * (1 - fator));
+  const h = (n: number) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0');
+  return `#${h(r)}${h(g)}${h(b)}`;
+}
 
 export function IconeCategoria({
   icone,
@@ -46,12 +57,7 @@ export function CabecalhoTela({
 }) {
   const { paleta } = useTema();
   return (
-    <View
-      style={[
-        estilos.cabecalho,
-        { backgroundColor: paleta.superficie, borderBottomColor: paleta.borda },
-      ]}
-    >
+    <View style={[estilos.cabecalho, { backgroundColor: paleta.fundo }]}>
       {aoVoltar ? (
         <Pressable onPress={aoVoltar} style={estilos.botaoIcone} hitSlop={8}>
           <MaterialIcons name="arrow-back" size={24} color={paleta.texto} />
@@ -119,14 +125,19 @@ export function FaixaDestaque({
   cor?: string;
   children: React.ReactNode;
 }) {
-  const { paleta } = useTema();
+  const inicio = cor ? escurecerHex(cor, 0.4) : VERDE_ESCURO;
+  const fim = cor ?? VERDE_MARCA;
   return (
-    <View
-      style={[
-        estilos.faixa,
-        { backgroundColor: cor ?? paleta.primaria },
-      ]}
-    >
+    <View style={[estilos.faixa, { shadowColor: fim }]}>
+      <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none">
+        <Defs>
+          <LinearGradient id="faixaGrad" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor={inicio} />
+            <Stop offset="1" stopColor={fim} />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" fill="url(#faixaGrad)" />
+      </Svg>
       {children}
     </View>
   );
@@ -146,7 +157,7 @@ export function BotaoSegmentado<T extends string | number | boolean>({
     <View
       style={[
         estilos.segmentado,
-        { backgroundColor: paleta.superficieSecundaria, borderColor: paleta.borda },
+        { backgroundColor: paleta.superficie, borderColor: paleta.borda },
       ]}
     >
       {opcoes.map((o) => {
@@ -157,13 +168,20 @@ export function BotaoSegmentado<T extends string | number | boolean>({
             onPress={() => aoSelecionar(o.valor)}
             style={[
               estilos.segmentoItem,
-              ativo && { backgroundColor: paleta.primaria },
+              ativo && { backgroundColor: paleta.segmentoAtivo },
             ]}
           >
+            {ativo ? (
+              <MaterialIcons
+                name="check"
+                size={15}
+                color={paleta.textoSegmentoAtivo}
+              />
+            ) : null}
             <Text
               style={[
                 estilos.segmentoTexto,
-                { color: ativo ? '#FFFFFF' : paleta.texto },
+                { color: ativo ? paleta.textoSegmentoAtivo : paleta.texto },
               ]}
             >
               {o.rotulo}
@@ -314,7 +332,6 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
     gap: 10,
   },
   botaoIcone: {
@@ -322,7 +339,7 @@ const estilos = StyleSheet.create({
   },
   tituloCabecalho: {
     flex: 1,
-    fontSize: 19,
+    fontSize: 22,
     fontWeight: '700',
   },
   seletorMes: {
@@ -352,20 +369,28 @@ const estilos = StyleSheet.create({
     marginTop: 2,
   },
   faixa: {
-    borderRadius: 18,
-    padding: 18,
+    borderRadius: 24,
+    padding: 20,
+    overflow: 'hidden',
+    elevation: 4,
+    shadowOpacity: 0.28,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
   },
   segmentado: {
     flexDirection: 'row',
-    borderRadius: 12,
-    padding: 3,
+    borderRadius: 14,
+    padding: 2,
     borderWidth: 1,
   },
   segmentoItem: {
     flex: 1,
-    paddingVertical: 8,
-    borderRadius: 9,
+    flexDirection: 'row',
+    gap: 5,
+    paddingVertical: 9,
+    borderRadius: 11,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   segmentoTexto: {
     fontSize: 13,

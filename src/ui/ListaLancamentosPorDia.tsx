@@ -256,12 +256,12 @@ function LinhaDeslizavel({
               <MaterialIcons
                 name={l.confirmado ? 'check-circle' : 'schedule'}
                 size={13}
-                color={l.confirmado ? paleta.corReceita : '#F59E0B'}
+                color={l.confirmado ? paleta.corReceita : paleta.corPendente}
               />
               <Text
                 style={[
                   estilos.statusTexto,
-                  { color: l.confirmado ? paleta.corReceita : '#F59E0B' },
+                  { color: l.confirmado ? paleta.corReceita : paleta.corPendente },
                 ]}
               >
                 {l.confirmado ? (ehReceita ? 'Recebido' : 'Pago') : 'Pendente'}
