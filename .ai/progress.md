@@ -15,3 +15,11 @@ App de controle financeiro pessoal (Android, offline-first em SQLite) portado do
   - `appContext.tsx` (`AppProvider`, `useServicos`, `useRecarregarAoMudar`) + 10 hooks ViewModel (`useHomeViewModel`, `useLancamentosViewModel`, `useCartaoMesViewModel`, `useLancamentoFormViewModel`, `useRelatoriosViewModel`, `useContasViewModel`, `useCartoesViewModel`, `useCategoriasViewModel`, `useBackupViewModel`, `usePerfilViewModel`).
 - **Validado:** `npm run typecheck` (`tsc --noEmit`) limpo; `npm test` (12 testes reais em SQLite passando).
 - **Próximo passo (Etapa 2):** implementar as Views React Native em `src/ui/` conectadas aos ViewModels, navegação por abas/pilha, tema claro/escuro, biometria (`expo-local-authentication`) e validação no Android.
+
+## 2026-12-01 — Etapa 2: Views React Native conectadas aos ViewModels MVVM
+- Pacotes Expo instalados: `react-native-safe-area-context`, `@expo/vector-icons`, `expo-document-picker`, `expo-file-system`, `expo-sharing`.
+- Base visual em `src/ui/`: `tema.tsx` (claro/escuro/auto persistido em `preferencias`), `util.ts` (moeda, máscara, datas, mapa `bi-*` -> `MaterialIcons`, alertas de confirmação e escopo), `componentes.tsx` (`IconeCategoria`, `SeletorMes`, `FaixaDestaque`, `BotaoSegmentado`, `SeletorCor`, `SeletorIcone`, `CabecalhoTela`) e `navegacao.tsx` (abas + pilha leve com suporte ao botão voltar do Android via `BackHandler`).
+- Todas as telas implementadas em `src/ui/` conectadas aos ViewModels: `HomeScreen`, `LancamentosScreen`, `ListaLancamentosPorDia`, `CartaoMesScreen`, `LancamentoFormScreen` (Pago desmarcado por padrão, aviso do mês/vencimento da fatura e seletor de categoria com ícones/subcategorias), `RelatoriosScreen` (fatura vs compra, expansão por subcategoria, evolução em barras), `ContasScreen`, `CartoesScreen`, `CategoriasScreen`, `BackupScreen` (exportar/compartilhar/restaurar JSON v1), `PerfilScreen` e `MaisScreen`.
+- `App.tsx` inicializa `ExpoSqliteAdapter`, `criarServicos`, tema persistido e o shell de navegação.
+- Fora do escopo nesta etapa: bloqueio por biometria (`expo-local-authentication`) e backup automático em pasta SAF/background (Android).
+- Validado: `npm run typecheck` (`tsc --noEmit`) limpo; `npm test` (12/12 passando). Pendente: executar em aparelho/emulador Android (`npm run android`).
