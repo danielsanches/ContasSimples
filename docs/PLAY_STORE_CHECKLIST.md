@@ -6,9 +6,23 @@ Este guia reúne os comandos, textos prontos e itens manuais necessários para p
 
 ---
 
-## 1. Gerar o `.aab` assinado via EAS Build
+## 1. Pacote `.aab` assinado (Build Local Pronto / Alternativa EAS)
 
-Execute os comandos abaixo no diretório `d:\Git-Daniel\ContasSimples` em um terminal com acesso à internet e conectado à sua conta Expo:
+### Opção A — Build local já gerado e assinado (pronto para envio)
+- **Arquivo gerado:** `android/app/build/outputs/bundle/release/app-release.aab` (`31,21 MB`, arquiteturas `armeabi-v7a` e `arm64-v8a`, minificação R8 ativa).
+- **Assinatura verificada:** `CN=Contas Simples, OU=Mobile, O=Daniel Sanches, L=Brasil, ST=Brasil, C=BR` (`alias: contassimples-upload`, validade 10.000 dias).
+- **Para gerar novas versões localmente no futuro:** aumente `version` e `android.versionCode` em `app.json` (e em `android/app/build.gradle`) e execute na pasta `android/`:
+  ```powershell
+  $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+  $env:ANDROID_HOME = "C:\Users\dsanches\AppData\Local\Android\sdk"
+  .\gradlew.bat bundleRelease
+  ```
+
+> **ALERTA CRÍTICO DE SEGURANÇA (Keystore):** faça backup imediato e seguro (fora desta pasta, ex.: cofre de senhas / nuvem privada) dos arquivos **`android/app/contassimples-upload.jks`** e **`android/keystore.properties`**. Ambos estão protegidos no `.gitignore` e **não** vão para o Git. Se perdê-los após publicar, será necessário solicitar redefinição da chave de upload ao suporte da Google Play Console.
+
+### Opção B — Gerar `.aab` via EAS Build na nuvem (opcional)
+
+Caso queira migrar os builds futuros para a nuvem Expo:
 
 ```bash
 # 1. Fazer login na conta Expo
