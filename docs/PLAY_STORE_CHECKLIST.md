@@ -31,13 +31,12 @@ O que o EAS faz automaticamente com a configuração atual de `eas.json`:
 
 ## 2. Publicar a Política de Privacidade no GitHub Pages
 
-A página [politica-de-privacidade.html](./politica-de-privacidade.html) já está pronta para hospedagem estática no GitHub Pages:
+A página [politica-de-privacidade.html](./politica-de-privacidade.html) já está configurada com o e-mail `dss.free.apps@gmail.com` e pronta para hospedagem estática no GitHub Pages:
 
-1. Abra [docs/politica-de-privacidade.html](./politica-de-privacidade.html) e substitua **`[SEU_EMAIL_DE_CONTATO]`** pelo seu e-mail real de suporte (e remova o bloco `<div class="notice">...</div>` de aviso).
-2. Envie as alterações para a branch `main` do repositório no GitHub.
-3. No GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `/docs` → Save**.
-4. Aguarde a publicação e copie a URL resultante (ex.: `https://<seu-usuario>.github.io/<repositorio>/politica-de-privacidade.html`).
-5. Informe essa URL no campo **Política de privacidade** na Google Play Console.
+1. Envie as alterações para a branch `main` do repositório `danielsanches/ContasSimples` no GitHub.
+2. No GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `/docs` → Save**.
+3. Aguarde a publicação e confirme a URL pública: `https://danielsanches.github.io/ContasSimples/politica-de-privacidade.html`.
+4. Informe essa URL no campo **Política de privacidade** na Google Play Console.
 
 ---
 
@@ -84,8 +83,8 @@ Como o aplicativo funciona inteiramente offline em SQLite local e não envia dad
 
 Antes de enviar para revisão na Play Console, confira os seguintes itens:
 
-- [ ] **Ícone do app (512 × 512 px, PNG sem transparência):** usar o arquivo pronto [`assets/play-store-icon.png`](../assets/play-store-icon.png).
-- [ ] **Gráfico de recurso / Feature Graphic (1024 × 500 px, PNG ou JPEG):** criar arte promocional com fundo `#16A34A`, ícone e título *Contas Simples*.
+- [x] **Ícone do app (512 × 512 px, PNG sem transparência):** arquivo pronto em [`assets/play-store-icon.png`](../assets/play-store-icon.png) (fazer upload na Play Console).
+- [x] **Gráfico de recurso / Feature Graphic (1024 × 500 px, PNG sem transparência):** arquivo pronto em [`assets/play-store-feature-graphic.png`](../assets/play-store-feature-graphic.png) (fazer upload na Play Console).
 - [ ] **Capturas de tela (Screenshots):** tirar no mínimo **2 capturas de tela de celular** (recomendado 4 a 8 telas: Início, Lançamentos, Cartões/Fatura, Relatórios).
 - [ ] **Classificação indicativa (Questionário IARC):** preencher informando ausência de conteúdo impróprio, compras ou interações entre usuários (tendência: classificação **Livre**).
 - [ ] **Público-alvo:** selecionar faixa etária adequada (ex.: **18 anos ou mais**, ou 13+ se aplicável — evite marcar público infantil se o app não for desenhado especificamente para crianças, evitando exigências adicionais de Política de Famílias).
