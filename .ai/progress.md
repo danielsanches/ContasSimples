@@ -43,3 +43,9 @@ App de controle financeiro pessoal (Android, offline-first em SQLite) portado do
 - `ListaLancamentosPorDia`: cabeçalho com dia da semana + saldo líquido do dia, linhas limpas (pill `Fixa`, status `Pendente`/`Pago`) e gesto de deslizar para a esquerda (`PanResponder` + `Animated`) revelando `Pago/Pendente`, `Editar` e `Remover`.
 - Tema escuro ajustado para a paleta verde-escura do Flutter (`#0D1310` / `#141D18`) e pill de destaque na barra de abas em `App.tsx`.
 - Validado: `npm run typecheck`, `npm test` (14/14) e build APK `arm64-v8a-release`.
+
+## 2026-12-03 — Preparação para publicação na Google Play Store (EAS Build)
+- Ícones gerados em alta resolução a partir de `assets/icone.png` mantendo a identidade `#16A34A`: `assets/icon.png` (1024x1024 opaco), `assets/play-store-icon.png` (512x512 opaco), `assets/android-icon-foreground.png` (1024x1024), `assets/android-icon-monochrome.png` (1024x1024) e `assets/splash-icon.png` (1024x1024).
+- Configurados `app.json` (`splash`, `android.versionCode: 1`, `adaptiveIcon` completo e `blockedPermissions` removendo `SYSTEM_ALERT_WINDOW`, `READ_EXTERNAL_STORAGE` e `WRITE_EXTERNAL_STORAGE`) e `eas.json` (`appVersionSource: "remote"`, `production` com `autoIncrement: true` e `buildType: "app-bundle"`), mantendo `com.daniel.contassimples` e usando EAS Build/CNG na nuvem.
+- Criados `docs/politica-de-privacidade.html` (offline-first, LGPD, pronta para GitHub Pages) e `docs/PLAY_STORE_CHECKLIST.md` (comandos EAS, Data Safety e ficha da loja).
+- Validado: `app.json` e `eas.json` válidos, `npx tsc --noEmit` limpo e `npm test` (14/14). Pendente no lado do usuário: `eas login`/`init`/`build`, preencher `[SEU_EMAIL_DE_CONTATO]` na política, publicar GitHub Pages, gerar Feature Graphic (1024x500) e capturar screenshots.
